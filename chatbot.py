@@ -1,6 +1,4 @@
-import base64
 import os
-import cv2
 from openai import OpenAI
 
 client = OpenAI(
