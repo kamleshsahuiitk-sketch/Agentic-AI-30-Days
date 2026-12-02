@@ -27,3 +27,4 @@ while True:
     reply=response.choices[0].message.content
     print(f"bot: {reply}\n")
     messages.append({"role":"assistant","content":reply})
+

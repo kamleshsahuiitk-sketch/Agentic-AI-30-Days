@@ -1,32 +1,38 @@
 import json
 import os
 from dotenv import load_dotenv
-from langchain_groq import ChatGroq
+from groq import Groq
 from pydantic import BaseModel
 
 load_dotenv()
 
-os.environ["GROQ_API_KEY"] = os.getenv("GROQ_API_KEY")
-llm = ChatGroq(model="openai/gpt-oss-120b")
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 text = "Felix is a 25-year-old software engineer who builds AI systems."
 
-
-from pydantic import BaseModel
 
 class info(BaseModel):
     name: str
     age: int
     occupation: str
 
-llm_info = llm.with_structured_output(info)
 
-result= llm_info.invoke(f"extract structured output from the text according to schema. text: {text}")
+completion = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {"role": "user", "content": f"extract structured output from the text according to schema. text: {text}"}
+    ],
+    response_format={
+        "type": "json_schema",
+        "json_schema": {
+            "name": "info",
+            "schema": info.model_json_schema(),
+        },
+    },
+)
 
+result = info.model_validate_json(completion.choices[0].message.content)
 
-import json
-
-# Change data from a string to a dictionary
 data = result.model_dump()
 
 with open("profile.json", "w") as f:
