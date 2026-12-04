@@ -6,3 +6,5 @@ __pycache__/
 failures.log
 profile.json
 tickets.json
+
+.venv/
